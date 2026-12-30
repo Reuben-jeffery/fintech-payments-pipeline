@@ -27,4 +27,6 @@ with DAG(
     load = BashOperator(task_id="load_iceberg", bash_command=f"{RUN} load_iceberg.py {DAY}")
 
 
-    generate >> clean >> check >> load
+    warehouse = BashOperator(task_id="load_snowflake", bash_command=f"{RUN} load_snowflake.py {DAY}")
+
+    generate >> clean >> check >> load >> warehouse
