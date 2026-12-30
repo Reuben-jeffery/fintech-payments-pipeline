@@ -21,7 +21,10 @@ with DAG(
     tags=["fintech"],
 ) as dag:
     generate = BashOperator(task_id="generate_payments", bash_command=f"{RUN} generate_payments.py {DAY}")
-    clean = BashOperator(task_id="clean_payments", bash_command=f"{RUN} clean_payments.py {DAY}")
+    clean = BashOperator(task_id="clean_payments", bash_command=f"{RUN} clean_payments.py {DAY}")    
+    # No retries here: bad data stays bad, so stop straight away
+    check = BashOperator(task_id="check_quality", bash_command=f"{RUN} check_quality.py {DAY}", retries=0)
     load = BashOperator(task_id="load_iceberg", bash_command=f"{RUN} load_iceberg.py {DAY}")
 
-    generate >> clean >> load
+
+    generate >> clean >> check >> load
